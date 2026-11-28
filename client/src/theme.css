@@ -1,0 +1,140 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ==========================================================================
+   Storefront theme. Loaded after App.css, so it only overrides look and motion.
+   To remove it: delete this file and the `import './theme.css'` line in index.js.
+   ========================================================================== */
+:root {
+  --brand: #0f172a;
+  --brand-2: #1e293b;
+  --accent: #f59e0b;
+  --accent-dark: #d97706;
+  --text: #0f172a;
+  --muted: #64748b;
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --radius: 16px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 24px 48px -22px rgba(15, 23, 42, 0.4);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, h5, h6 { font-family: inherit; letter-spacing: -0.01em; color: var(--text); }
+::selection { background: rgba(245, 158, 11, 0.35); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a, button { transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease), opacity 0.2s; }
+
+/* scrollbar */
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ---- colours used across the existing pages ---- */
+.bg-blue { background: linear-gradient(90deg, var(--brand), var(--brand-2)) !important; }
+.text-blue { color: var(--brand) !important; }
+.text-red { color: var(--accent-dark) !important; }
+.bg-red { background: linear-gradient(135deg, #fb923c, #f97316) !important; color: #fff !important; }
+
+/* ---- buttons ---- */
+.btn-blue {
+  background: linear-gradient(135deg, #fbbf24, var(--accent-dark)) !important;
+  color: #111827 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 20px -8px rgba(217, 119, 6, 0.65);
+}
+.btn-blue:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -10px rgba(217, 119, 6, 0.75); filter: brightness(1.04); }
+.btn-blue:active { transform: translateY(0) scale(0.98); }
+.btn-big { border-radius: 12px !important; letter-spacing: 0.01em; }
+.viewAllBtn { border-radius: 999px !important; }
+.viewAllBtn:hover { background: var(--brand) !important; color: #fff !important; border-color: var(--brand) !important; }
+.viewAllBtn:hover svg { color: #fff !important; }
+
+/* ---- header ---- */
+.top-strip p { letter-spacing: 0.02em; }
+.headerWrapper { background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px); border-bottom: 1px solid var(--border); }
+.headerWrapperFixed { background: rgba(255, 255, 255, 0.94); backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px); }
+.headerSearch { background: #f1f5f9; border: 1.5px solid transparent; border-radius: 14px; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.headerSearch:focus-within { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); }
+.headerSearch button { background: var(--accent) !important; }
+.headerSearch button:hover { background: var(--accent-dark) !important; transform: scale(1.06); }
+.headerSearchWrapper .searchResults { border-radius: 14px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); animation: popIn 0.2s var(--ease) both; }
+.headerSearchWrapper .searchResults .result:hover { background: #fff7ed; }
+.cartTab .count { background: var(--accent) !important; color: #111827 !important; font-weight: 700; animation: popIn 0.35s var(--ease) both; }
+.circle:hover { transform: translateY(-2px); }
+.gotoTop { background: var(--brand) !important; color: #fff !important; box-shadow: var(--shadow-lg); }
+.gotoTop:hover { background: var(--accent) !important; color: #111827 !important; transform: translateY(-4px); }
+
+/* ---- hero banner ---- */
+.homeBannerSection .swiper .item { border-radius: 20px; box-shadow: 0 26px 50px -26px rgba(15, 23, 42, 0.55); }
+.homeBannerSection .swiper-slide-active img { animation: kenburns 9s ease-out both; }
+.homeBannerSection .swiper-button-next,
+.homeBannerSection .swiper-button-prev { width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--brand); box-shadow: var(--shadow-sm); }
+.homeBannerSection .swiper-button-next::after,
+.homeBannerSection .swiper-button-prev::after { font-size: 16px; font-weight: 800; }
+.homeBannerSection .swiper-button-next:hover,
+.homeBannerSection .swiper-button-prev:hover { background: var(--accent); transform: scale(1.1); }
+
+/* ---- category circles ---- */
+.homeCat .swiper .item { background: #fff; box-shadow: var(--shadow-sm); transition: transform 0.35s var(--ease), box-shadow 0.35s, border-color 0.35s; }
+.homeCat .swiper .item:hover { transform: translateY(-8px) scale(1.05); border-color: var(--accent); box-shadow: 0 18px 30px -14px rgba(245, 158, 11, 0.55); }
+
+/* ---- product cards ---- */
+.productItem {
+  background: var(--card);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.4s;
+}
+.productItem:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: transparent !important; }
+.productItem .img_rapper { background: #f1f5f9; overflow: hidden; }
+.productItem .badge.badge-primary {
+  background: linear-gradient(135deg, #ef4444, #f97316) !important;
+  color: #fff !important; font-weight: 700; font-size: 12px; padding: 6px 11px; border-radius: 999px;
+  box-shadow: 0 8px 16px -8px rgba(239, 68, 68, 0.7);
+  animation: badgePulse 2.6s ease-in-out infinite;
+}
+.productItem .info h4 {
+  color: var(--text) !important; font-weight: 600; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em;
+}
+.productItem .info h4:hover { color: var(--accent-dark) !important; }
+.productItem .netPrice { color: var(--brand) !important; font-weight: 800; font-size: 17px; }
+.productItem .oldPrice { color: var(--muted); font-weight: 500; text-decoration: line-through; }
+.productItem .actions button { transition: transform 0.2s var(--ease), background 0.2s !important; }
+.productItem .actions button:hover { transform: scale(1.12); background: var(--accent) !important; }
+
+/* ---- sections, newsletter ---- */
+.homeProducts, .homeCat, .newsLetterSection, .productListing, .productDetails { animation: fadeUp 0.7s var(--ease) backwards; }
+.newsLetterSection { background: linear-gradient(135deg, var(--brand), var(--brand-2)) !important; border-radius: 22px; box-shadow: var(--shadow-lg); }
+.newsLetterSection input { border-radius: 12px !important; }
+
+/* ---- reveal products as they scroll into view (Chrome/Edge); other browsers get a gentle fade ---- */
+@supports (animation-timeline: view()) {
+  .productItem { animation: revealUp linear backwards; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+}
+@supports not (animation-timeline: view()) {
+  .productItem { animation: fadeUp 0.6s var(--ease) backwards; }
+}
+
+/* ---- keyframes ---- */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes revealUp { from { opacity: 0; transform: translateY(36px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.07); } }
+@keyframes badgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+/* respect people who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
