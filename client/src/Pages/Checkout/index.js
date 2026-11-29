@@ -172,7 +172,7 @@ const Checkout = () => {
         amount: order.amount,
         currency: order.currency,
         order_id: order.razorpayOrderId,
-        name: "E-Bharat",
+        name: "Elite Bazaar",
         description: "Order payment",
         prefill: {
           name: formFields.fullName,

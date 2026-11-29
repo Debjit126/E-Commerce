@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 306 100" role="img" aria-label="Elite Bazaar">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#334155"/></linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+  </defs>
+  <rect x="4" y="14" width="72" height="72" rx="20" fill="url(#b)"/>
+  <text x="40" y="67" text-anchor="middle" font-family="Inter, 'Segoe UI', Roboto, Arial, Helvetica, sans-serif" font-size="48" font-weight="800" fill="url(#a)">E</text>
+  <text x="88" y="60" font-family="Inter, 'Segoe UI', Roboto, Arial, Helvetica, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5" fill="#0f172a">Elite<tspan fill="#d97706">&#160;Bazaar</tspan></text>
+</svg>

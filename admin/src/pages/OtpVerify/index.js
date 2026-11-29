@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import Logo from "../../assets/images/logo.png";
+import Logo from "../../assets/images/logo.svg";
 import patern from "../../assets/images/pattern.webp";
 import { MyContext } from "../../App";
 import { MdEmail } from "react-icons/md";
@@ -64,7 +64,7 @@ const VerifyAccount = () => {
         <div className="loginBox">
           <Link to={"/"} className="d-flex align-items-center flex-column logo">
             <img src={Logo} />
-            <span className="ml-2">ECOMMERCE</span>
+            <span className="ml-2" data-brand="name">ELITE BAZAAR</span>
           </Link>
           <div className="wrapper mt-3 card border text-center">
             <form  onSubmit={verify}>
