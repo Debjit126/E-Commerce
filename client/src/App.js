@@ -140,9 +140,20 @@ function App() {
   };
 
   const getCountry = async (url) => {
-    const responsive = await axios.get(url).then((res) => {
+    try {
+      const res = await axios.get(url, { timeout: 8000 });
       setCountryList(res.data.data);
-    });
+    } catch (error) {
+      // The outside country-list service can be slow, down or blocked. Fall back to a short list
+      // so the page still works instead of crashing.
+      console.warn("Could not load the country list, using a short built-in list.", error?.message);
+      setCountryList(
+        ["India", "United States", "United Kingdom", "Canada", "Australia", "Germany", "France",
+         "United Arab Emirates", "Singapore", "Bangladesh", "Nepal", "Sri Lanka", "Japan"].map(
+          (country) => ({ country })
+        )
+      );
+    }
   };
 
   const handleClose = (event, reason) => {
