@@ -305,69 +305,35 @@ const ProductUpload = () => {
       console.log(error);
     }
 
-    uploadImage(apiEndPoint, formdata).then((res) => {
-      fetchDataFromApi("/api/imageUpload").then((response) => {
-        if (
-          response !== undefined &&
-          response !== null &&
-          response !== "" &&
-          response.length !== 0
-        ) {
-          response.length !== 0 &&
-            response.map((item) => {
-              item?.images.length !== 0 &&
-                item?.images?.map((img) => {
-                  img_arr.push(img);
-
-                  //console.log(img)
-                });
-            });
-
-          uniqueArray = img_arr.filter(
-            (item, index) => img_arr.indexOf(item) === index
-          );
-          const appendedArray = [...previews, ...uniqueArray];
-
-          setPreviews(appendedArray);
-
-          setTimeout(() => {
-            setUploading(false);
-            img_arr = [];
-            uniqueArray=[];
-            fetchDataFromApi("/api/imageUpload").then((res) => {
-              res?.map((item) => {
-                item?.images?.map((img) => {
-                  deleteImages(`/api/products/deleteImage?img=${img}`).then((res) => {
-                   // deleteData("/api/imageUpload/deleteAllImages");
-                  });
-                });
-              });
-            });
-            context.setAlertBox({
-              open: true,
-              error: false,
-              msg: "Images Uploaded!",
-            });
-          }, 500);
-        } else {
+    uploadImage(apiEndPoint, formdata)
+      .then((res) => {
+        // `res` lists the pictures from THIS upload only. Merge them into the previews without repeats.
+        const uploaded = Array.isArray(res) ? res.filter(Boolean) : [];
+        if (uploaded.length === 0) {
           setUploading(false);
           context.setAlertBox({
             open: true,
             error: true,
             msg: "The upload finished but no image came back. Please try again.",
           });
+          return;
         }
+        setPreviews((current) => [...new Set([...current, ...uploaded])]);
+        setUploading(false);
+        context.setAlertBox({
+          open: true,
+          error: false,
+          msg: "Images Uploaded!",
+        });
+      })
+      .catch((error) => {
+        setUploading(false);
+        context.setAlertBox({
+          open: true,
+          error: true,
+          msg: error?.message || "Image upload failed. Please try again.",
+        });
       });
-    })
-    .catch((error) => {
-      // Without this the "Uploading..." text never goes away when the upload fails.
-      setUploading(false);
-      context.setAlertBox({
-        open: true,
-        error: true,
-        msg: error?.message || "Image upload failed. Please try again.",
-      });
-    });
   };
 
   const removeImg = async (index, imgUrl) => {
@@ -381,10 +347,7 @@ const ProductUpload = () => {
       });
     });
 
-    if (imgIndex > -1) {
-      // only splice array when item is found
-      previews.splice(index, 1); // 2nd parameter means remove one item only
-    }
+    setPreviews((current) => current.filter((url) => url !== imgUrl));
   };
 
   const addProduct = (e) => {
@@ -415,7 +378,7 @@ const ProductUpload = () => {
 
     formFields.location = selectedLocation;
 
-    formFields.images = appendedArray;
+    formFields.images = [...new Set(appendedArray)];
 
     console.log(formFields);
 

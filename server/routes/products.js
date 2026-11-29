@@ -531,15 +531,18 @@ router.post(`/create`, async (req, res) => {
   }
   const { category, subCategory } = resolved;
 
-  const images_Array = [];
-  const uploadedImages = await ImageUpload.find();
-
-  const images_Arr = uploadedImages?.map((item) => {
-    item.images?.map((image) => {
-      images_Array.push(image);
-      console.log(image);
+  // Use the images the admin form sends (the ones shown in its preview list), without repeats.
+  // Fall back to the temporary upload records only if the form sent none.
+  let images_Array = Array.isArray(req.body.images)
+    ? req.body.images.filter((url) => typeof url === "string" && url.trim() !== "")
+    : [];
+  if (images_Array.length === 0) {
+    const uploadedImages = await ImageUpload.find();
+    uploadedImages.forEach((item) => {
+      (item.images || []).forEach((image) => images_Array.push(image));
     });
-  });
+  }
+  images_Array = [...new Set(images_Array)];
 
   product = new Product({
     name: req.body.name,
