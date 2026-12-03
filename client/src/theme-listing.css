@@ -1,0 +1,73 @@
+/* Orders page and product listing page. Loaded after theme-pages.css. Delete this file and its import to undo. */
+
+/* ---- listing: header, sort, filters ---- */
+.listingHead { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.listingTitle { font-size: 24px; font-weight: 800; margin: 0; text-transform: capitalize; }
+.listingCount { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.listingControls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.selectWrap { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.selectWrap select { border: 1.5px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 600; color: var(--text); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+.selectWrap select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); }
+.filterBar { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; box-shadow: var(--shadow-sm); }
+.filterGroup { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.brandGroup { flex-basis: 100%; }
+.filterLabel { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; margin-right: 2px; }
+.priceInputs { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.priceInputs input { width: 110px; border: 1.5px solid var(--border); border-radius: 10px; padding: 7px 10px; font-weight: 600; transition: border-color 0.2s, box-shadow 0.2s; }
+.priceInputs input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; transition: all 0.2s var(--ease); }
+.chip small { color: var(--muted); font-weight: 500; }
+.chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.chip.active small { color: #cbd5e1; }
+.chip input { accent-color: var(--accent); }
+.clearFilters { margin-left: auto; background: none; border: none; color: var(--accent-dark); font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.pagerWrap { display: flex; justify-content: center; margin: 28px 0 8px; }
+.pagerWrap .Mui-selected { background: var(--brand) !important; color: #fff !important; }
+/* the sidebar's own price and rating boxes are replaced by the filter bar above the products */
+.sidebar .filterBox:has(.priceRange), .sidebar .filterBox:has(li.cursor) { display: none; }
+
+/* ---- shared empty state ---- */
+.emptyState { text-align: center; padding: 56px 16px; background: #fff; border: 1px dashed var(--border); border-radius: 18px; width: 100%; animation: fadeUp 0.5s var(--ease) both; }
+.emptyState .emoji { font-size: 46px; margin-bottom: 8px; }
+.emptyState h4 { font-weight: 800; margin-bottom: 4px; }
+.emptyState p { color: var(--muted); margin-bottom: 16px; }
+
+/* ---- orders ---- */
+.ordersPage .ordersSub { color: var(--muted); margin: -6px 0 22px; }
+.ordersLoading { display: flex; justify-content: center; padding: 60px 0; }
+.orderCard { background: #fff; border: 1px solid var(--border); border-radius: 18px; margin-bottom: 18px; overflow: hidden; box-shadow: var(--shadow-sm); transition: box-shadow 0.3s, transform 0.3s var(--ease); animation: fadeUp 0.5s var(--ease) backwards; }
+.orderCard:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+.orderCardHead { display: flex; flex-wrap: wrap; gap: 14px 40px; background: #f8fafc; border-bottom: 1px solid var(--border); padding: 14px 20px; }
+.orderCardHead > div { display: flex; flex-direction: column; font-size: 14px; }
+.orderCardHead small, .orderDetailMeta small { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+.orderCardHead .orderNo { margin-left: auto; text-align: right; }
+.orderCardBody { padding: 18px 20px; }
+.orderTrack { display: flex; list-style: none; padding: 0; margin: 0 0 20px; counter-reset: stage; }
+.orderTrack li { flex: 1; text-align: center; position: relative; padding-top: 34px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.orderTrack li::before { counter-increment: stage; content: counter(stage); position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 700; z-index: 1; }
+.orderTrack li::after { content: ""; position: absolute; top: 12px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; background: #e2e8f0; }
+.orderTrack li:last-child::after { display: none; }
+.orderTrack li.done { color: var(--text); }
+.orderTrack li.done::before { content: "✓"; background: #16a34a; color: #fff; }
+.orderTrack li.done::after { background: #16a34a; }
+.orderTrack li.active { color: var(--text); }
+.orderTrack li.active::before { background: var(--accent); color: #111827; box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.2); }
+.orderNotice { border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-weight: 600; font-size: 14px; }
+.orderNotice.danger { background: #fee2e2; color: #991b1b; }
+.orderNotice.warn { background: #fef3c7; color: #92400e; }
+.orderItems { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.orderItem { display: flex; align-items: center; gap: 10px; width: 260px; max-width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 8px; color: var(--text); transition: border-color 0.2s, background 0.2s; }
+.orderItem:hover { border-color: var(--accent); background: #fffbeb; }
+.orderItem img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; background: #f1f5f9; flex-shrink: 0; }
+.orderItem span { font-size: 13px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+.orderItem small { color: var(--muted); white-space: nowrap; }
+.moreItems { font-weight: 700; color: var(--muted); }
+.orderActions { margin-top: 16px; display: flex; justify-content: flex-end; }
+.orderDetailMeta { display: flex; flex-wrap: wrap; gap: 12px 36px; margin-bottom: 16px; }
+.orderDetailMeta > div { display: flex; flex-direction: column; font-size: 14px; }
+.orderDetailMeta .wide { flex-basis: 100%; }
+.breakAll { word-break: break-all; }
+.orderItemRow { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.orderItemRow img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: #f1f5f9; }
+@media (max-width: 600px) { .orderCardHead .orderNo { margin-left: 0; text-align: left; } .orderItem { width: 100%; } }

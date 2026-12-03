@@ -15,6 +15,65 @@ router.use((req, res, next) => {
   if (NO_LOCATION.includes(req.query.location)) req.query.location = "All";
   next();
 });
+
+// Product listing for category / sub-category pages: filters, sorting, brands and pagination in one call.
+router.get("/browse", async (req, res) => {
+  try {
+    // Only plain text/number values are used; objects (e.g. ?brands[$ne]=x) are ignored.
+    const str = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").join(",") : typeof v === "string" || typeof v === "number" ? String(v).trim() : "");
+    const num = (v) => (str(v) === "" ? null : Number(v));
+
+    // `base` is the category (and location) the shopper is browsing; filters narrow it further.
+    const base = {};
+    if (str(req.query.subCatId)) base.subCatId = str(req.query.subCatId);
+    else if (str(req.query.catId)) base.catId = str(req.query.catId);
+    const location = str(req.query.location);
+    if (location && !["All", "null", "undefined"].includes(location)) base["location.value"] = location;
+
+    const filter = { ...base };
+    const min = num(req.query.minPrice);
+    const max = num(req.query.maxPrice);
+    if (min !== null && Number.isFinite(min)) filter.price = { ...(filter.price || {}), $gte: min };
+    if (max !== null && Number.isFinite(max)) filter.price = { ...(filter.price || {}), $lte: max };
+    const rating = num(req.query.rating);
+    if (rating !== null && Number.isFinite(rating) && rating > 0) filter.rating = { $gte: rating };
+    const brands = str(req.query.brands).split(",").map((b) => b.trim()).filter(Boolean);
+    if (brands.length) filter.brand = { $in: brands };
+    if (["1", "true"].includes(str(req.query.inStock))) filter.countInStock = { $gt: 0 };
+
+    const SORTS = {
+      relevance: { isFeatured: -1, rating: -1, _id: 1 },
+      price_asc: { price: 1, _id: 1 },
+      price_desc: { price: -1, _id: 1 },
+      rating: { rating: -1, _id: 1 },
+      discount: { discount: -1, _id: 1 },
+      newest: { dateCreated: -1, _id: 1 },
+    };
+    const sort = SORTS[str(req.query.sort)] || SORTS.relevance;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const perPage = Math.min(60, Math.max(1, parseInt(req.query.perPage, 10) || 24));
+
+    const [total, products, brandRows, priceRows] = await Promise.all([
+      Product.countDocuments(filter),
+      Product.find(filter).sort(sort).skip((page - 1) * perPage).limit(perPage),
+      Product.aggregate([{ $match: base }, { $group: { _id: "$brand", count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }, { $limit: 40 }]),
+      Product.aggregate([{ $match: base }, { $group: { _id: null, min: { $min: "$price" }, max: { $max: "$price" } } }]),
+    ]);
+
+    return res.status(200).json({
+      products,
+      total,
+      page,
+      perPage,
+      totalPages: Math.max(1, Math.ceil(total / perPage)),
+      brands: brandRows.filter((b) => b._id).map((b) => ({ name: b._id, count: b.count })),
+      priceRange: priceRows[0] ? { min: priceRows[0].min, max: priceRows[0].max } : null,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, msg: "Could not load products" });
+  }
+});
 const multer = require("multer");
 const fs = require("fs");
 const mongoose = require("mongoose");
