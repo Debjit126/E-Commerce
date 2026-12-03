@@ -1,3 +1,4 @@
+import { inr } from "../../utils/money";
 import Rating from "@mui/material/Rating";
 import { TfiFullscreen } from "react-icons/tfi";
 import Button from "@mui/material/Button";
@@ -232,9 +233,9 @@ const ProductItem = (props) => {
           />
 
           <div className="d-flex">
-            <span className="oldPrice">Rs {props?.item?.oldPrice}</span>
+            <span className="oldPrice">{inr(props?.item?.oldPrice)}</span>
             <span className="netPrice text-danger ml-2">
-              Rs {props?.item?.price}
+              {inr(props?.item?.price)}
             </span>
           </div>
         </div>

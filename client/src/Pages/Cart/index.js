@@ -1,3 +1,4 @@
+import { inr } from "../../utils/money";
 import { Link } from "react-router-dom";
 import Rating from '@mui/material/Rating';
 import QuantityBox from "../../Components/QuantityBox";
@@ -150,11 +151,11 @@ const Cart = () => {
                                                                         </div>
                                                                     </Link>
                                                                 </td>
-                                                                <td width="15%">Rs {item?.price}</td>
+                                                                <td width="15%">{inr(item?.price)}</td>
                                                                 <td width="25%">
                                                                     <QuantityBox quantity={quantity} item={item} selectedItem={selectedItem} value={item?.quantity} />
                                                                 </td>
-                                                                <td width="15%">Rs. {item?.subTotal}</td>
+                                                                <td width="15%">{inr(item?.subTotal)}</td>
                                                                 <td width="10%"><span className="remove" onClick={() => removeItem(item?._id)}><IoIosClose /></span></td>
                                                             </tr>
                                                         )
@@ -186,11 +187,6 @@ const Cart = () => {
                                             <span className="ml-auto"><b>Free</b></span>
                                         </div>
 
-                                        <div className="d-flex align-items-center mb-3">
-                                            <span>Estimate for</span>
-                                            <span className="ml-auto"><b>United Kingdom</b></span>
-                                        </div>
-
                                         <div className="d-flex align-items-center">
                                             <span>Total</span>
                                             <span className="ml-auto text-red font-weight-bold">
@@ -206,6 +202,11 @@ const Cart = () => {
                                         <Link to="/checkout">
                                             <Button className='btn-blue bg-red btn-lg btn-big'><IoBagCheckOutline /> &nbsp; Checkout</Button>
                                         </Link>
+                                        <ul className="cartTrust">
+                                            <li>🔒 Secure checkout</li>
+                                            <li>🚚 Free delivery on every order</li>
+                                            <li>↩️ 7-day easy returns</li>
+                                        </ul>
 
                                     </div>
                                 </div>

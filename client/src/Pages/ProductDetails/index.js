@@ -1,3 +1,4 @@
+import { inr, deliveryRange } from "../../utils/money";
 import ProductZoom from "../../Components/ProductZoom";
 import Rating from "@mui/material/Rating";
 import QuantityBox from "../../Components/QuantityBox";
@@ -274,20 +275,39 @@ const ProductDetails = () => {
                   </li>
                 </ul>
 
-                <div className="d-flex info mb-3">
-                  <span className="oldPrice">Rs: {productData?.oldPrice}</span>
-                  <span className="netPrice text-danger ml-2">
-                    Rs: {productData?.price}
-                  </span>
+                <div className="d-flex info mb-1 align-items-center flex-wrap">
+                  <span className="netPrice text-danger">{inr(productData?.price)}</span>
+                  {productData?.oldPrice > productData?.price && (
+                    <>
+                      <span className="oldPrice ml-3">{inr(productData?.oldPrice)}</span>
+                      <span className="saveBadge ml-2">
+                        {Math.round(((productData?.oldPrice - productData?.price) / productData?.oldPrice) * 100)}% off
+                      </span>
+                    </>
+                  )}
                 </div>
+                {productData?.oldPrice > productData?.price && (
+                  <p className="youSave">You save {inr(productData?.oldPrice - productData?.price)}</p>
+                )}
 
                 {productData?.countInStock >= 1 ? (
-                  <span className="badge badge-success">IN STOCK</span>
+                  <>
+                    <span className="badge badge-success">IN STOCK</span>
+                    {productData?.countInStock <= 10 && (
+                      <span className="lowStock">Only {productData?.countInStock} left - order soon</span>
+                    )}
+                  </>
                 ) : (
                   <span className="badge badge-danger">OUT OF STOCK</span>
                 )}
 
-                <p className="mt-3">Rs: {productData?.description}</p>
+                <p className="mt-3">{productData?.description}</p>
+
+                <div className="trustStrip">
+                  <div><span>🚚</span><b>Free delivery</b><small>Estimated {deliveryRange()}</small></div>
+                  <div><span>↩️</span><b>7-day returns</b><small>Easy, no-fuss returns</small></div>
+                  <div><span>🔒</span><b>Secure payment</b><small>Processed by Razorpay</small></div>
+                </div>
 
                 {productData?.productRam?.length !== 0 && (
                   <div className="productSize d-flex align-items-center">

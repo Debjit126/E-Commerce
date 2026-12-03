@@ -211,6 +211,11 @@ const Checkout = () => {
   return (
     <section className="section">
       <div className="container">
+        <ol className="checkoutSteps">
+          <li className="done">Cart</li>
+          <li className="active">Delivery details</li>
+          <li>Payment</li>
+        </ol>
         <form className="checkoutForm" onSubmit={checkout}>
           <div className="row">
             <div className="col-md-8">
@@ -412,6 +417,9 @@ const Checkout = () => {
                 >
                   <IoBagCheckOutline /> &nbsp; {isPaying ? "Processing..." : "Checkout"}
                 </Button>
+                <p className="secureNote">
+                  🔒 Payments are processed securely by Razorpay. Your card details never touch our servers.
+                </p>
               </div>
             </div>
           </div>
