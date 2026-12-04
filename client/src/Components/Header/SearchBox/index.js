@@ -1,87 +1,145 @@
-import Button from "@mui/material/Button";
-import { IoIosSearch } from "react-icons/io";
-import { fetchDataFromApi } from "../../../utils/api";
-import { useContext, useEffect, useState } from "react";
-import { MyContext } from "../../../App";
-
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Button from "@mui/material/Button";
+import ClickAwayListener from "@mui/material/ClickAwayListener";
 import CircularProgress from "@mui/material/CircularProgress";
-import { ClickAwayListener } from "@mui/material";
+import { IoIosSearch } from "react-icons/io";
+import { MdHistory } from "react-icons/md";
+
+import { fetchDataFromApi } from "../../../utils/api";
+import { inr } from "../../../utils/money";
+
+const RECENT_KEY = "recentSearches";
+const readRecent = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_KEY));
+    return Array.isArray(saved) ? saved.slice(0, 5) : [];
+  } catch (e) {
+    return [];
+  }
+};
 
 const SearchBox = (props) => {
-  const [searchFields, setSearchFields] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [searchData, setSearchData] = useState([]);
-
-  const context = useContext(MyContext);
+  const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [recent, setRecent] = useState(readRecent);
 
   const history = useNavigate();
+  const text = query.trim();
 
-  const onChangeValue = (e) => {
-    setSearchFields(e.target.value);
-    if (e.target.value !== "") {
-      fetchDataFromApi(`/api/search?q=${e.target.value}`).then((res) => {
-        setSearchData(res);
+  // Suggestions appear after a short pause in typing; answers that arrive late are ignored.
+  useEffect(() => {
+    if (text.length < 2) {
+      setSuggestions([]);
+      setLoading(false);
+      return undefined;
+    }
+    let ignore = false;
+    setLoading(true);
+    const timer = setTimeout(() => {
+      fetchDataFromApi(`/api/search?q=${encodeURIComponent(text)}&limit=6`).then((res) => {
+        if (ignore) return;
+        setSuggestions(Array.isArray(res) ? res : []);
+        setLoading(false);
       });
-    } else {
-      setSearchData([]);
+    }, 300);
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [text]);
+
+  const saveRecent = (list) => {
+    setRecent(list);
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+    } catch (e) {
+      /* storage can be unavailable (private mode); recent searches are optional */
     }
   };
 
-  const searchProducts = () => {
-    if (searchFields !== "") {
-      setIsLoading(true);
-      setSearchData([]);
-      fetchDataFromApi(`/api/search?q=${searchFields}`).then((res) => {
-        context.setSearchData(res);
-        setTimeout(() => {
-          setIsLoading(false);
-        }, 2000);
-        props.closeSearch();
-        history("/search");
-      });
-    }
+  const search = (term) => {
+    const value = (term === undefined ? query : term).trim();
+    if (!value) return;
+    saveRecent([value, ...recent.filter((r) => r.toLowerCase() !== value.toLowerCase())].slice(0, 5));
+    setQuery(value);
+    setIsOpen(false);
+    setSuggestions([]);
+    if (props.closeSearch) props.closeSearch();
+    history(`/search?q=${encodeURIComponent(value)}`);
   };
 
-  //   useEffect(() => {
-  //     if (searchData.length > 0) console.log(searchData);
-  //     setSearchData(searchData);
-  //   }, [searchData]);
+  const showRecent = isOpen && text === "" && recent.length > 0;
+  const showResults = isOpen && text.length >= 2 && !loading;
 
   return (
-    <ClickAwayListener onClickAway={() => setSearchData([])}>
+    <ClickAwayListener onClickAway={() => setIsOpen(false)}>
       <div className="headerSearch ml-3 mr-3">
         <input
           type="text"
-          placeholder="Search for products..."
-          onChange={onChangeValue}
+          placeholder="Search for products, brands and more..."
+          aria-label="Search products"
+          autoComplete="off"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setIsOpen(true);
+          }}
+          onFocus={() => setIsOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") search();
+            if (e.key === "Escape") setIsOpen(false);
+          }}
         />
-        <Button onClick={searchProducts}>
-          {isLoading === true ? <CircularProgress /> : <IoIosSearch />}
+        <Button onClick={() => search()} aria-label="Search">
+          {loading ? <CircularProgress size={20} /> : <IoIosSearch />}
         </Button>
 
-        {searchData?.length > 0 && (
-          <div className="searchResults res-hide">
-            {searchData?.map((item, index) => {
-              return (
-                <div className="d-flex align-items-center result">
-                  <div className="img">
-                    <Link to={`/product/${item?.id}`}>
-                      <img src={item?.images[0]} className="w-100" />
-                    </Link>
-                  </div>
+        {showRecent && (
+          <div className="searchResults searchRecent">
+            <div className="searchHeading">
+              <span>Recent searches</span>
+              <button type="button" onClick={() => saveRecent([])}>Clear</button>
+            </div>
+            {recent.map((term) => (
+              <button type="button" key={term} className="recentItem" onClick={() => search(term)}>
+                <MdHistory /> {term}
+              </button>
+            ))}
+          </div>
+        )}
 
-                  <div className="info ml-3">
-                    <Link to={`/product/${item?.id}`}>
+        {showResults && (
+          <div className="searchResults">
+            {suggestions.length === 0 ? (
+              <div className="searchEmpty">No matches for &ldquo;{text}&rdquo;. Try another keyword.</div>
+            ) : (
+              <>
+                {suggestions.map((item) => (
+                  <Link
+                    key={item.id || item._id}
+                    to={`/product/${item.id || item._id}`}
+                    className="d-flex align-items-center result"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <div className="img">
+                      <img src={item?.images?.[0]} alt="" className="w-100" />
+                    </div>
+                    <div className="info ml-3">
                       <h4 className="mb-1">
-                        {item?.name.substr(0, 50) + "..."}
+                        {item?.name?.length > 55 ? item.name.slice(0, 55) + "..." : item?.name}
                       </h4>
-                    </Link>
-                    <span>Rs. {item?.price}</span>
-                  </div>
-                </div>
-              );
-            })}
+                      <span>{inr(item?.price)}</span>
+                    </div>
+                  </Link>
+                ))}
+                <button type="button" className="searchAll" onClick={() => search()}>
+                  See all results for &ldquo;{text}&rdquo;
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>

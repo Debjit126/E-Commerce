@@ -1,156 +1,131 @@
-import { Link } from "react-router-dom";
-import Rating from '@mui/material/Rating';
-import QuantityBox from "../../Components/QuantityBox";
-import { IoIosClose } from "react-icons/io";
-import Button from '@mui/material/Button';
-
-import emprtCart from '../../assets/images/myList.png';
-import { MyContext } from "../../App";
 import { useContext, useEffect, useState } from "react";
-import { deleteData, editData, fetchDataFromApi } from "../../utils/api";
+import { Link, useNavigate } from "react-router-dom";
+import Rating from "@mui/material/Rating";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import { IoIosClose } from "react-icons/io";
 import { IoBagCheckOutline } from "react-icons/io5";
-import { FaHome } from "react-icons/fa";
-import { useNavigate } from 'react-router-dom';
+
+import { MyContext } from "../../App";
+import { deleteData, fetchDataFromApi, postData } from "../../utils/api";
+import { inr } from "../../utils/money";
 
 const MyList = () => {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState(null);
 
-    const [myListData, setmyListData] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const context = useContext(MyContext);
-    const [isLogin,setIsLogin]  = useState(false);
+  const context = useContext(MyContext);
+  const history = useNavigate();
+  const user = JSON.parse(localStorage.getItem("user"));
 
-    const history = useNavigate();
+  const load = () =>
+    fetchDataFromApi(`/api/my-list?userId=${user?.userId}`).then((res) => {
+      setItems(Array.isArray(res) ? res : []);
+      setLoading(false);
+    });
 
-    useEffect(() => {
-        window.scrollTo(0,0)
-        
-        const token = localStorage.getItem("token");
-        if(token!=="" && token!==undefined  && token!==null){
-          setIsLogin(true);
-        }
-        else{
-          history("/signIn");
-        }
-
-        
-        const user = JSON.parse(localStorage.getItem("user"));
-        fetchDataFromApi(`/api/my-list?userId=${user?.userId}`).then((res) => {
-            setmyListData(res);
-        })
-
-        
-    context.setEnableFilterTab(false);
-    }, []);
-
-
-    const removeItem = (id) => {
-        setIsLoading(true);
-        deleteData(`/api/my-list/${id}`).then((res) => {
-            context.setAlertBox({
-                open: true,
-                error: false,
-                msg: "item removed from My List!"
-            })
-
-            const user = JSON.parse(localStorage.getItem("user"));
-            fetchDataFromApi(`/api/my-list?userId=${user?.userId}`).then((res) => {
-                setmyListData(res);
-                setIsLoading(false);
-            })
-
-        })
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (!localStorage.getItem("token")) {
+      history("/signIn");
+      return;
     }
+    load();
+    context.setEnableFilterTab(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  const notify = (msg, error = false) => context.setAlertBox({ open: true, error, msg });
+  const idOf = (item) => item.id || item._id;
 
-    return (
-        <>
+  const remove = async (item, silent = false) => {
+    setBusyId(idOf(item));
+    await deleteData(`/api/my-list/${idOf(item)}`).catch(() => null);
+    if (!silent) notify("Removed from your wishlist");
+    await load();
+    setBusyId(null);
+  };
 
-            <section className="section cartPage">
-                <div className="container">
+  // Uses the product's current price and stock (not the saved copy), then removes it from the list.
+  const moveToCart = async (item) => {
+    setBusyId(idOf(item));
+    const product = await fetchDataFromApi(`/api/products/${item.productId}`);
+    if (!product || !(product.id || product._id)) {
+      notify("This product is no longer available", true);
+      setBusyId(null);
+      return;
+    }
+    if (product.countInStock < 1) {
+      notify("Sorry, this product is out of stock", true);
+      setBusyId(null);
+      return;
+    }
+    const res = await postData("/api/cart/add", {
+      productTitle: product.name,
+      image: product.images?.[0],
+      rating: product.rating,
+      price: product.price,
+      quantity: 1,
+      subTotal: product.price,
+      productId: product.id || product._id,
+      countInStock: product.countInStock,
+      userId: user?.userId,
+    });
+    if (res && res.status === false) {
+      notify(res.msg || "Could not add to cart", true);
+      setBusyId(null);
+      return;
+    }
+    if (context.getCartData) context.getCartData();
+    notify("Moved to your cart");
+    await remove(item, true);
+  };
 
-                    <div className="myListTableWrapper">
-                        <h2 className="hd mb-1">My List</h2>
-                        <p>There are <b className="text-red">{myListData?.length}</b> products in your My List</p>
-                        {
-                            myListData?.length !== 0 ?
+  return (
+    <section className="section wishlistPage">
+      <div className="container">
+        <h2 className="hd mb-1">My Wishlist</h2>
+        <p className="ordersSub">
+          {items.length === 0 ? "Save products you love and come back to them later." : `${items.length} saved ${items.length === 1 ? "product" : "products"}`}
+        </p>
 
-                                <div className="row">
-                                    <div className="col-md-12 pr-5">
-
-                                        <div className="table-responsive myListTable">
-                                            <table className="table">
-                                                <thead>
-                                                    <tr>
-                                                        <th width="50%">Product</th>
-                                                        <th width="15%">Unit Price</th>
-                                                        <th width="10%">Remove</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {
-                                                        myListData?.length !== 0 && myListData?.map((item, index) => {
-                                                            return (
-                                                                <tr>
-                                                                    <td width="50%">
-                                                                        <Link to={`/product/${item?.productId}`}>
-                                                                            <div className="d-flex align-items-center cartItemimgWrapper">
-                                                                                <div className="imgWrapper">
-                                                                                    <img src={item?.image}
-                                                                                        className="w-100" alt={item?.productTitle} />
-                                                                                </div>
-
-                                                                                <div className="info px-3">
-                                                                                    <h6>
-                                                                                        {item?.productTitle}
-
-                                                                                    </h6>
-                                                                                    <Rating name="read-only" value={item?.rating} readOnly size="small" />
-                                                                                </div>
-
-                                                                            </div>
-                                                                        </Link>
-                                                                    </td>
-                                                                    <td width="15%">Rs {item?.price}</td>
-
-
-                                                                    <td width="10%"><span className="remove" onClick={() => removeItem(item?._id)}><IoIosClose /></span></td>
-                                                                </tr>
-                                                            )
-                                                        })
-                                                    }
-
-
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                :
-
-
-                                <div className="empty d-flex align-items-center justify-content-center flex-column">
-                                    <img src={emprtCart} width="150" />
-                                    <h3>My List is currently empty</h3>
-                                    <br />
-                                    <Link to="/"> <Button className='btn-blue bg-red btn-lg btn-big btn-round'><FaHome /> &nbsp; Continue Shopping</Button></Link>
-                                </div>
-
-
-                        }
-
-
-                    </div>
-
+        {loading ? (
+          <div className="ordersLoading"><CircularProgress color="inherit" /></div>
+        ) : items.length === 0 ? (
+          <div className="emptyState">
+            <div className="emoji">♡</div>
+            <h4>Your wishlist is empty</h4>
+            <p>Tap the heart on any product to save it here.</p>
+            <Link to="/"><Button className="btn-blue btn-lg btn-big btn-round">Browse products</Button></Link>
+          </div>
+        ) : (
+          <div className="wishGrid">
+            {items.map((item) => (
+              <div className={`wishCard ${busyId === idOf(item) ? "busy" : ""}`} key={idOf(item)}>
+                <button type="button" className="wishRemove" aria-label="Remove from wishlist" onClick={() => remove(item)}>
+                  <IoIosClose />
+                </button>
+                <Link to={`/product/${item.productId}`} className="wishImg">
+                  <img src={item.image} alt={item.productTitle} />
+                </Link>
+                <div className="wishBody">
+                  <Link to={`/product/${item.productId}`}>
+                    <h6>{item.productTitle}</h6>
+                  </Link>
+                  <Rating name="read-only" value={Number(item.rating) || 0} readOnly size="small" precision={0.5} />
+                  <div className="wishPrice">{inr(item.price)}</div>
+                  <Button className="btn-blue btn-round wishMove" disabled={busyId === idOf(item)} onClick={() => moveToCart(item)}>
+                    <IoBagCheckOutline /> &nbsp; Move to cart
+                  </Button>
                 </div>
-            </section>
-
-            {isLoading === true && <div className="loadingOverlay"></div>}
-
-
-        </>
-    )
-}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
 
 export default MyList;

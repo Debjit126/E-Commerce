@@ -30,6 +30,15 @@ router.get("/browse", async (req, res) => {
     const location = str(req.query.location);
     if (location && !["All", "null", "undefined"].includes(location)) base["location.value"] = location;
 
+    // Text search (used by the search results page): every word must match the name, brand or category.
+    const words = str(req.query.q).split(/\s+/).filter(Boolean).slice(0, 6);
+    if (words.length) {
+      base.$and = words.map((word) => {
+        const rx = new RegExp(word.slice(0, 30).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+        return { $or: [{ name: rx }, { brand: rx }, { catName: rx }, { subCatName: rx }] };
+      });
+    }
+
     const filter = { ...base };
     const min = num(req.query.minPrice);
     const max = num(req.query.maxPrice);

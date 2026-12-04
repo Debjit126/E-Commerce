@@ -1,54 +1,33 @@
 const { Product } = require("../models/products.js");
 const express = require("express");
 const router = express.Router();
-const mongoose = require("mongoose");
 
+// Search text is user input: escape it so it can never act as a regular-expression pattern.
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Suggestions for the header search box:  GET /api/search?q=sony&limit=6
+// Every word typed must appear in the product's name, brand or category. (Full result pages use
+// GET /api/products/browse?q=..., which also supports filters, sorting and pages.)
 router.get("/", async (req, res) => {
   try {
-    const query = req.query.q;
-
-    const page = parseInt(req.query.page) || 1;
-    const perPage = parseInt(req.query.perPage);
-    var totalPosts = [];
-    var totalPages = 0;
-
-    if (!query) {
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    if (!q) {
       return res.status(400).json({ msg: "Query is required" });
     }
 
-    if (req.query.page !== ""  && req.query.page !== undefined && req.query.perPage !== "" && req.query.perPage !== undefined) {
-      const items = await Product.find({
-        $or: [
-          { name: { $regex: query, $options: "i" } },
-          { brand: { $regex: query, $options: "i" } },
-          { catName: { $regex: query, $options: "i" } },
-        ],
-      })
-        .populate("category")
-       
+    const words = q.split(/\s+/).slice(0, 6);
+    const filter = {
+      $and: words.map((word) => {
+        const rx = new RegExp(escapeRegex(word.slice(0, 30)), "i");
+        return { $or: [{ name: rx }, { brand: rx }, { catName: rx }, { subCatName: rx }] };
+      }),
+    };
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 8));
 
-        totalPosts = await items.length;
-        totalPages = Math.ceil(totalPosts / perPage);
-
-        return res.status(200).json({
-            products: items,
-            totalPages: totalPages,
-            page: page,
-          });
-
-    } else {
-      const items = await Product.find({
-        $or: [
-          { name: { $regex: query, $options: "i" } },
-          { brand: { $regex: query, $options: "i" } },
-          { catName: { $regex: query, $options: "i" } },
-        ],
-      });
-
-      res.json(items);
-    }
+    const items = await Product.find(filter).sort({ isFeatured: -1, rating: -1 }).limit(limit);
+    return res.json(items);
   } catch (err) {
-    res.status(500).json({ msg: "Server error" });
+    return res.status(500).json({ msg: "Server error" });
   }
 });
 

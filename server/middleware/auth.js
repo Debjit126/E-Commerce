@@ -73,8 +73,13 @@ function ownedBy(Model, field) {
             if (await resolveAdmin(req)) return next();
 
             if (req.method === 'GET' && req.path === '/') {
-                // Replace any client-supplied filter: users only ever list their own documents.
-                req.query = { [field]: req.auth.id };
+                // Keep plain filters such as ?productId=... (the storefront asks "is this already in my
+                // list?"), but always force the owner so users only ever see their own documents.
+                const safe = {};
+                for (const [key, value] of Object.entries(req.query)) {
+                    if (typeof value === 'string' && !key.startsWith('$')) safe[key] = value;
+                }
+                req.query = { ...safe, [field]: req.auth.id };
                 return next();
             }
             if (req.method === 'POST' && req.body) {
