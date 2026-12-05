@@ -7,6 +7,8 @@ import "swiper/css";
 import "swiper/css/navigation";
 import { Navigation } from "swiper/modules";
 import ProductItem from "../../Components/ProductItem";
+import HomeShowcase from "../../Components/HomeShowcase";
+import RecentlyViewed from "../../Components/RecentlyViewed";
 import HomeCat from "../../Components/HomeCat";
 
 import { MyContext } from "../../App";
@@ -184,7 +186,7 @@ const Home = () => {
                 <div className="info" style={{ width: "35%" }}>
                   <h3 className="mb-0 hd">Popular Products</h3>
                   <p className="text-light text-sml mb-0">
-                    Do not miss the current offers until the end of March.
+                    Trending right now in every category.
                   </p>
                 </div>
 
@@ -257,33 +259,7 @@ const Home = () => {
                 )}
               </div>
 
-              <div className="d-flex align-items-center mt-2">
-                <div className="info w-75">
-                  <h3 className="mb-0 hd">NEW PRODUCTS</h3>
-                  <p className="text-light text-sml mb-0">
-                    New products with updated stocks.
-                  </p>
-                </div>
-              </div>
-
-              {productsData?.products?.length === 0 && (
-                <div
-                  className="d-flex align-items-center justify-content-center"
-                  style={{ minHeight: "300px" }}
-                >
-                  <CircularProgress />
-                </div>
-              )}
-
-              <div className="product_row productRow2 w-100 mt-4 d-flex productScroller ml-0 mr-0">
-                {productsData?.products?.length !== 0 &&
-                  productsData?.products
-                    ?.slice(0)
-                    .reverse()
-                    .map((item, index) => {
-                      return <ProductItem key={index} item={item} />;
-                    })}
-              </div>
+              <HomeShowcase />
 
               {bannerList?.length !== 0 && (
                 <Banners data={bannerList} col={3} />
@@ -295,7 +271,7 @@ const Home = () => {
             <div className="info">
               <h3 className="mb-0 hd">featured products</h3>
               <p className="text-light text-sml mb-0">
-                Do not miss the current offers until the end of March.
+                Hand-picked favourites from our collection.
               </p>
             </div>
           </div>
@@ -373,7 +349,7 @@ const Home = () => {
                 <div className="info">
                   <h3 className="mb-0 hd">{randomCatProducts?.catName}</h3>
                   <p className="text-light text-sml mb-0">
-                    Do not miss the current offers until the end of March.
+                    Fresh picks from this category.
                   </p>
                 </div>
 
@@ -454,6 +430,10 @@ const Home = () => {
               )}
             </>
           )}
+      </div>
+
+      <div className="container">
+        <RecentlyViewed />
       </div>
     </>
   );

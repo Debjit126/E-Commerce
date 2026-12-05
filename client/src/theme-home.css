@@ -1,0 +1,7 @@
+/* Home page sections and the recently-viewed strip. Loaded after theme-search.css. Delete this file and its import to undo. */
+.showcaseRow, .recentlyViewed { animation: fadeUp 0.6s var(--ease) backwards; }
+.dealPill { background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 999px; box-shadow: 0 8px 16px -8px rgba(239, 68, 68, 0.7); white-space: nowrap; }
+.skeletonCard { flex: 0 0 calc(25% - 12px); min-width: 200px; height: 330px; border-radius: 16px; margin-right: 12px; background: linear-gradient(110deg, #eef2f7 8%, #e2e8f0 18%, #eef2f7 33%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+@keyframes shimmer { to { background-position-x: -200%; } }
+.recentlyViewed { margin: 36px 0 20px; }
+.clearRecent { border: none; background: none; color: var(--accent-dark); font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: underline; }

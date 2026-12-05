@@ -1,3 +1,5 @@
+import { recordView } from "../../utils/recent";
+import RecentlyViewed from "../../Components/RecentlyViewed";
 import { inr, deliveryRange } from "../../utils/money";
 import ProductZoom from "../../Components/ProductZoom";
 import Rating from "@mui/material/Rating";
@@ -34,6 +36,12 @@ const ProductDetails = () => {
   const { id } = useParams();
 
   const context = useContext(MyContext);
+
+  // Remember this product for the "Recently viewed" strip (kept in this browser only).
+  useEffect(() => {
+    if (productData?.id) recordView(productData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productData?.id]);
 
   const isActive = (index) => {
     setActiveSize(index);
@@ -669,6 +677,8 @@ const ProductDetails = () => {
               data={relatedProductData}
             />
           )}
+
+          <RecentlyViewed excludeId={productData?.id} />
         </div>
       </section>
     </>

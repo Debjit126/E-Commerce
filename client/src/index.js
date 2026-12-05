@@ -5,6 +5,7 @@ import './theme.css';
 import './theme-pages.css';
 import './theme-listing.css';
 import './theme-search.css';
+import './theme-home.css';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
