@@ -1,3 +1,4 @@
+import "./productForm.css";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import HomeIcon from "@mui/icons-material/Home";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -252,12 +253,10 @@ const EditUpload = () => {
     const {
       target: { value },
     } = event;
-    setProductRAMS(
-      // On autofill we get a stringified value.
-      typeof value === "string" ? value.split(",") : value
-    );
+    const list = pickValues(value);
+    setProductRAMS(list);
 
-    formFields.productRam = value;
+    formFields.productRam = list;
   };
 
   const handleChangeProductWeight = (event) => {
@@ -270,12 +269,10 @@ const EditUpload = () => {
     const {
       target: { value },
     } = event;
-    setProductWeight(
-      // On autofill we get a stringified value.
-      typeof value === "string" ? value.split(",") : value
-    );
+    const list = pickValues(value);
+    setProductWeight(list);
 
-    formFields.productWeight = value;
+    formFields.productWeight = list;
   };
 
   const handleChangeProductSize = (event) => {
@@ -288,12 +285,42 @@ const EditUpload = () => {
     const {
       target: { value },
     } = event;
-    setProductSize(
-      // On autofill we get a stringified value.
-      typeof value === "string" ? value.split(",") : value
-    );
+    const list = pickValues(value);
+    setProductSize(list);
 
-    formFields.size = value;
+    formFields.size = list;
+  };
+
+  // Discount is never typed by hand: it is worked out from OLD PRICE and PRICE.
+  const calcDiscount = (price, oldPrice) => {
+    const p = Number(price);
+    const o = Number(oldPrice);
+    return o > 0 && p >= 0 && o > p ? Math.round(((o - p) / o) * 100) : 0;
+  };
+  useEffect(() => {
+    const discount = calcDiscount(formFields.price, formFields.oldPrice);
+    if (formFields.discount !== discount) {
+      setFormFields((f) => ({ ...f, discount }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formFields.price, formFields.oldPrice]);
+
+  // Choosing "None" in a multi-select clears it (for products without RAM, weight or size).
+  const NONE_VALUE = "__none__";
+  const pickValues = (value) => {
+    const list = typeof value === "string" ? value.split(",") : value;
+    return list.includes(NONE_VALUE) ? [] : list;
+  };
+
+  // Move a picture left/right, or make it the main (first) one.
+  const moveImage = (from, to) => {
+    setPreviews((current) => {
+      if (to < 0 || to >= current.length || from === to) return current;
+      const next = [...current];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
   };
 
   const inputChange = (e) => {
@@ -761,12 +788,13 @@ const EditUpload = () => {
 
                   <div className="col-md-4">
                     <div className="form-group">
-                      <h6>DISCOUNT</h6>
+                      <h6>DISCOUNT (automatic)</h6>
                       <input
-                        type="number"
-                        name="discount"
-                        value={formFields.discount}
-                        onChange={inputChange}
+                        type="text"
+                        className="autoField"
+                        readOnly
+                        title="Calculated from OLD PRICE and PRICE"
+                        value={`${calcDiscount(formFields.price, formFields.oldPrice)}%`}
                       />
                     </div>
                   </div>
@@ -779,9 +807,15 @@ const EditUpload = () => {
                         value={productRams}
                         onChange={handleChangeProductRams}
                         displayEmpty
+                        renderValue={(selected) =>
+                          selected.length ? selected.join(", ") : <em>None</em>
+                        }
                         className="w-100"
                         MenuProps={MenuProps}
                       >
+                                                <MenuItem value={NONE_VALUE}>
+                          <em>None</em>
+                        </MenuItem>
                         {productRAMSData?.map((item, index) => {
                           return (
                             <MenuItem value={item.productRam}>
@@ -803,9 +837,15 @@ const EditUpload = () => {
                         value={productWeight}
                         onChange={handleChangeProductWeight}
                         displayEmpty
+                        renderValue={(selected) =>
+                          selected.length ? selected.join(", ") : <em>None</em>
+                        }
                         MenuProps={MenuProps}
                         className="w-100"
                       >
+                                                <MenuItem value={NONE_VALUE}>
+                          <em>None</em>
+                        </MenuItem>
                         {productWEIGHTData?.map((item, index) => {
                           return (
                             <MenuItem value={item.productWeight}>
@@ -825,9 +865,15 @@ const EditUpload = () => {
                         value={productSize}
                         onChange={handleChangeProductSize}
                         displayEmpty
+                        renderValue={(selected) =>
+                          selected.length ? selected.join(", ") : <em>None</em>
+                        }
                         MenuProps={MenuProps}
                         className="w-100"
                       >
+                                                <MenuItem value={NONE_VALUE}>
+                          <em>None</em>
+                        </MenuItem>
                         {productSIZEData?.map((item, index) => {
                           return (
                             <MenuItem value={item.size}>{item.size}</MenuItem>
@@ -886,13 +932,19 @@ const EditUpload = () => {
                 {previews?.length !== 0 &&
                   previews?.map((img, index) => {
                     return (
-                      <div className="uploadBox" key={index}>
+                      <div className="uploadBox" key={img}>
                         <span
                           className="remove"
                           onClick={() => removeImg(index, img)}
                         >
                           <IoCloseSharp />
                         </span>
+                        {index === 0 && <span className="mainBadge">Main</span>}
+                        <div className="imgOrder">
+                          <button type="button" title="Move left" disabled={index === 0} onClick={() => moveImage(index, index - 1)}>‹</button>
+                          <button type="button" title="Make this the main picture" disabled={index === 0} onClick={() => moveImage(index, 0)}>★</button>
+                          <button type="button" title="Move right" disabled={index === previews.length - 1} onClick={() => moveImage(index, index + 1)}>›</button>
+                        </div>
                         <div className="box">
                           <LazyLoadImage
                             alt={"image"}

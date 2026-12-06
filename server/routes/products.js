@@ -8,6 +8,13 @@ const { ImageUpload } = require("../models/imageUpload.js");
 const express = require("express");
 const router = express.Router();
 
+// Discount is always worked out from the two prices, never trusted from the browser.
+const computeDiscount = (price, oldPrice) => {
+  const p = Number(price);
+  const o = Number(oldPrice);
+  return o > 0 && p >= 0 && o > p ? Math.round(((o - p) / o) * 100) : 0;
+};
+
 // The storefront sends location=null / undefined / empty before a country is chosen.
 // Treat all of those, and "All", as "no location filter".
 const NO_LOCATION = ["", "null", "undefined"];
@@ -628,7 +635,7 @@ router.post(`/create`, async (req, res) => {
     countInStock: req.body.countInStock,
     rating: req.body.rating,
     isFeatured: req.body.isFeatured,
-    discount: req.body.discount,
+    discount: computeDiscount(req.body.price, req.body.oldPrice),
     productRam: req.body.productRam,
     size: req.body.size,
     productWeight: req.body.productWeight,
@@ -740,6 +747,9 @@ router.put("/:id", async (req, res) => {
       brand: req.body.brand,
       price: req.body.price,
       oldPrice: req.body.oldPrice,
+      ...(req.body.price !== undefined && req.body.oldPrice !== undefined
+        ? { discount: computeDiscount(req.body.price, req.body.oldPrice) }
+        : {}),
       catId: req.body.catId,
       subCat: req.body.subCat,
       subCatId: req.body.subCatId,

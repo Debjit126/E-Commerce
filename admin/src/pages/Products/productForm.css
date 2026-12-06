@@ -1,0 +1,11 @@
+/* Product form: picture ordering and read-only calculated fields. */
+.imgUploadBox .uploadBox .mainBadge { position: absolute; left: 8px; top: 8px; z-index: 3; background: #16a34a; color: #fff !important; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; pointer-events: none; }
+.imgUploadBox .uploadBox .imgOrder { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; justify-content: center; gap: 8px; padding: 18px 6px 6px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)); border-radius: 0 0 10px 10px; opacity: 0; transition: opacity 0.2s; }
+.imgUploadBox .uploadBox:hover .imgOrder { opacity: 1; }
+@media (hover: none) { .imgUploadBox .uploadBox .imgOrder { opacity: 1; } }
+.imgUploadBox .uploadBox .imgOrder button { width: 30px; height: 30px; border: none; border-radius: 50%; background: #fff; color: #111 !important; font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s; }
+.imgUploadBox .uploadBox .imgOrder button:hover:not(:disabled) { transform: scale(1.12); }
+.imgUploadBox .uploadBox .imgOrder button:disabled { opacity: 0.35; cursor: default; }
+body.dark .imgUploadBox .uploadBox .imgOrder button { background: #1e293b; color: #fff !important; }
+.autoField { background: #f1f5f9 !important; color: #475569; cursor: not-allowed; }
+body.dark .autoField { background: #243352 !important; color: #cbd5e1 !important; }

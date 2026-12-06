@@ -1,3 +1,4 @@
+import "./productForm.css";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import HomeIcon from "@mui/icons-material/Home";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -246,6 +247,38 @@ const ProductUpload = () => {
       ...formFields,
       isFeatured: event.target.value,
     }));
+  };
+
+  // Discount is never typed by hand: it is worked out from OLD PRICE and PRICE.
+  const calcDiscount = (price, oldPrice) => {
+    const p = Number(price);
+    const o = Number(oldPrice);
+    return o > 0 && p >= 0 && o > p ? Math.round(((o - p) / o) * 100) : 0;
+  };
+  useEffect(() => {
+    const discount = calcDiscount(formFields.price, formFields.oldPrice);
+    if (formFields.discount !== discount) {
+      setFormFields((f) => ({ ...f, discount }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formFields.price, formFields.oldPrice]);
+
+  // Choosing "None" in a multi-select clears it (for products without RAM, weight or size).
+  const NONE_VALUE = "__none__";
+  const pickValues = (value) => {
+    const list = typeof value === "string" ? value.split(",") : value;
+    return list.includes(NONE_VALUE) ? [] : list;
+  };
+
+  // Move a picture left/right, or make it the main (first) one.
+  const moveImage = (from, to) => {
+    setPreviews((current) => {
+      if (to < 0 || to >= current.length || from === to) return current;
+      const next = [...current];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
   };
 
   const inputChange = (e) => {
@@ -663,12 +696,13 @@ const ProductUpload = () => {
 
                   <div className="col-md-4">
                     <div className="form-group">
-                      <h6>DISCOUNT</h6>
+                      <h6>DISCOUNT (automatic)</h6>
                       <input
-                        type="number"
-                        name="discount"
-                        value={formFields.discount}
-                        onChange={inputChange}
+                        type="text"
+                        className="autoField"
+                        readOnly
+                        title="Calculated from OLD PRICE and PRICE"
+                        value={`${calcDiscount(formFields.price, formFields.oldPrice)}%`}
                       />
                     </div>
                   </div>
@@ -757,13 +791,19 @@ const ProductUpload = () => {
                 {previews?.length !== 0 &&
                   previews?.map((img, index) => {
                     return (
-                      <div className="uploadBox" key={index}>
+                      <div className="uploadBox" key={img}>
                         <span
                           className="remove"
                           onClick={() => removeImg(index, img)}
                         >
                           <IoCloseSharp />
                         </span>
+                        {index === 0 && <span className="mainBadge">Main</span>}
+                        <div className="imgOrder">
+                          <button type="button" title="Move left" disabled={index === 0} onClick={() => moveImage(index, index - 1)}>‹</button>
+                          <button type="button" title="Make this the main picture" disabled={index === 0} onClick={() => moveImage(index, 0)}>★</button>
+                          <button type="button" title="Move right" disabled={index === previews.length - 1} onClick={() => moveImage(index, index + 1)}>›</button>
+                        </div>
                         <div className="box">
                           <LazyLoadImage
                             alt={"image"}
