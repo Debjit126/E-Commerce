@@ -6,6 +6,7 @@ const { Cart } = require("../models/cart");
 const { RecentlyViewd } = require("../models/recentlyViewd.js");
 const { ImageUpload } = require("../models/imageUpload.js");
 const express = require("express");
+const { shouldKeepImage } = require("../utils/imageGuard");
 const router = express.Router();
 
 // Discount is always worked out from the two prices, never trusted from the browser.
@@ -671,6 +672,10 @@ router.get("/:id", async (req, res) => {
 
 router.delete("/deleteImage", async (req, res) => {
   const imgUrl = req.query.img;
+
+  if (await shouldKeepImage(imgUrl)) {
+    return res.status(200).send({ result: "kept", reason: "picture is in use or was just uploaded" });
+  }
 
   // console.log(imgUrl)
 

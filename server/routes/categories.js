@@ -1,6 +1,7 @@
 const { Category } = require("../models/category");
 const { ImageUpload } = require("../models/imageUpload");
 const express = require("express");
+const { shouldKeepImage } = require("../utils/imageGuard");
 const router = express.Router();
 const multer = require("multer");
 const fs = require("fs");
@@ -239,6 +240,10 @@ router.post("/create", async (req, res) => {
 
 router.delete("/deleteImage", async (req, res) => {
   const imgUrl = req.query.img;
+
+  if (await shouldKeepImage(imgUrl)) {
+    return res.status(200).send({ result: "kept", reason: "picture is in use or was just uploaded" });
+  }
 
   // console.log(imgUrl)
 

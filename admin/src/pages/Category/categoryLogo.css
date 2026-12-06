@@ -1,0 +1,6 @@
+/* Category logo upload and the "+ Logo" shortcut. */
+.logoHint { color: #64748b; font-size: 14px; margin: 0 0 18px; }
+.noLogo { display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border: 2px dashed #f59e0b; border-radius: 12px; color: #b45309 !important; background: #fffbeb; font-size: 11px; font-weight: 700; text-align: center; line-height: 1.1; text-decoration: none; transition: transform 0.2s, background 0.2s; }
+.noLogo:hover { transform: scale(1.08); background: #fef3c7; }
+body.dark .noLogo { background: #3a2f12; color: #fbbf24 !important; }
+body.dark .logoHint { color: #94a3b8; }

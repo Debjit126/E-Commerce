@@ -1,3 +1,4 @@
+import "./categoryLogo.css";
 import React, { useContext, useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 
@@ -133,14 +134,20 @@ const Category = () => {
                                 className="imgWrapper"
                                 style={{ width: "50px", flex: "0 0 50px" }}
                               >
-                                <div className="img card shadow m-0">
-                                  <LazyLoadImage
-                                    alt={"image"}
-                                    effect="blur"
-                                    className="w-100"
-                                    src={item.images[0]}
-                                  />
-                                </div>
+                                {item.images && item.images[0] ? (
+                                  <div className="img card shadow m-0">
+                                    <LazyLoadImage
+                                      alt={"logo"}
+                                      effect="blur"
+                                      className="w-100"
+                                      src={item.images[0]}
+                                    />
+                                  </div>
+                                ) : (
+                                  <Link to={`/category/edit/${item._id}`} className="noLogo" title="Upload a logo for this category">
+                                    + Logo
+                                  </Link>
+                                )}
                               </div>
                             </div>
                           </td>

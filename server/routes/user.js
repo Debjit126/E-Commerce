@@ -3,6 +3,7 @@ const { ImageUpload } = require("../models/imageUpload");
 const { sendEmail } = require("../utils/emailService");
 
 const express = require("express");
+const { shouldKeepImage } = require("../utils/imageGuard");
 const router = express.Router();
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -429,6 +430,10 @@ router.put(`/:id(${MONGO_ID})`, requireAuth, selfOrAdmin, async (req, res) => {
 
 router.delete("/deleteImage", requireAuth, async (req, res) => {
   const imgUrl = req.query.img;
+
+  if (await shouldKeepImage(imgUrl)) {
+    return res.status(200).send({ result: "kept", reason: "picture is in use or was just uploaded" });
+  }
 
   // console.log(imgUrl)
 

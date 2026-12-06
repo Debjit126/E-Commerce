@@ -1,3 +1,4 @@
+import "./categoryLogo.css";
 import React from "react";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import HomeIcon from "@mui/icons-material/Home";
@@ -82,7 +83,7 @@ const EditCategory = () => {
 
     fetchDataFromApi(`/api/category/${id}`).then((res) => {
       setcategory(res?.categoryData[0]);
-      setPreviews(res?.categoryData[0]?.images);
+      setPreviews(res?.categoryData[0]?.images || []);
       setFormFields({
         name: res?.categoryData[0]?.name,
         color: res?.categoryData[0]?.color,
@@ -102,117 +103,51 @@ const EditCategory = () => {
   let uniqueArray = [];
 
   const onChangeFile = async (e, apiEndPoint) => {
-    try {
-      const files = e.target.files;
+    const file = e.target.files && e.target.files[0]; // a category has a single logo
+    if (!file) return;
 
-      setUploading(true);
-
-      //const fd = new FormData();
-      for (var i = 0; i < files.length; i++) {
-        // Validate file type
-        if (
-          files[i] &&
-          (files[i].type === "image/jpeg" ||
-            files[i].type === "image/jpg" ||
-            files[i].type === "image/png")
-        ) {
-          const file = files[i];
-
-          formdata.append(`images`, file);
-        } else {
-          context.setAlertBox({
-            open: true,
-            error: true,
-            msg: "Please select a valid JPG or PNG image file.",
-          });
-          setUploading(false);
-          return false;
-        }
-      }
-    } catch (error) {
-      console.log(error);
+    if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)) {
+      context.setAlertBox({ open: true, error: true, msg: "Please choose a JPG, PNG or WebP image." });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      context.setAlertBox({ open: true, error: true, msg: "That image is larger than 5 MB. Please choose a smaller one." });
+      return;
     }
 
-    uploadImage(apiEndPoint, formdata).then((res) => {
-      fetchDataFromApi("/api/imageUpload").then((response) => {
-        if (
-          response !== undefined &&
-          response !== null &&
-          response !== "" &&
-          response.length !== 0
-        ) {
-          response.length !== 0 &&
-            response.map((item) => {
-              item?.images.length !== 0 &&
-                item?.images?.map((img) => {
-                  img_arr.push(img);
+    setUploading(true);
+    const fd = new FormData();
+    fd.append("images", file);
+    e.target.value = ""; // lets you pick the same file again later
 
-                  //console.log(img)
-                });
-            });
-
-          uniqueArray = img_arr.filter(
-            (item, index) => img_arr.indexOf(item) === index
-          );
-          const appendedArray = [...previews, ...uniqueArray];
-
-          setPreviews(appendedArray);
-
-          setTimeout(() => {
-            setUploading(false);
-            img_arr = [];
-            uniqueArray = [];
-            fetchDataFromApi("/api/imageUpload").then((res) => {
-              res?.map((item) => {
-                item?.images?.map((img) => {
-                  deleteImages(`/api/category/deleteImage?img=${img}`).then((res) => {
-                    //  deleteData("/api/imageUpload/deleteAllImages");
-                  });
-                });
-              });
-            });
-            context.setAlertBox({
-              open: true,
-              error: false,
-              msg: "Images Uploaded!",
-            });
-          }, 500);
+    uploadImage(apiEndPoint, fd)
+      .then((res) => {
+        const uploaded = Array.isArray(res) ? res.filter(Boolean) : [];
+        if (uploaded.length === 0) {
+          setUploading(false);
+          context.setAlertBox({ open: true, error: true, msg: "The upload finished but no image came back. Please try again." });
+          return;
         }
+        // The new logo replaces the current one in this form. It is saved when you submit the form.
+        setPreviews([uploaded[0]]);
+        setUploading(false);
+        context.setAlertBox({ open: true, error: false, msg: "Logo uploaded. Save the category to apply it." });
+      })
+      .catch((error) => {
+        setUploading(false);
+        context.setAlertBox({ open: true, error: true, msg: error?.message || "Logo upload failed. Please try again." });
       });
-    });
   };
 
   const removeImg = async (index, imgUrl) => {
-    const userInfo = JSON.parse(localStorage.getItem("user"));
-    if (userInfo?.email === "admin9643@gmail.com") {
-      const imgIndex = previews.indexOf(imgUrl);
-
-      deleteImages(`/api/category/deleteImage?img=${imgUrl}`).then((res) => {
-        context.setAlertBox({
-          open: true,
-          error: false,
-          msg: "Image Deleted!",
-        });
-      });
-
-      if (imgIndex > -1) {
-        // only splice array when item is found
-        previews.splice(index, 1); // 2nd parameter means remove one item only
-      }
-    } else {
-      context.setAlertBox({
-        open: true,
-        error: true,
-        msg: "Only Admin can delete Category Image",
-      });
-    }
+    // Only removes it from this form. The picture file is left alone until the category is saved.
+    setPreviews((current) => (current || []).filter((url) => url !== imgUrl));
   };
 
   const editCat = (e) => {
     e.preventDefault();
 
-    const appendedArray = [...previews, ...uniqueArray];
-    console.log(appendedArray);
+    const appendedArray = [...new Set(previews || [])];
 
     img_arr = [];
     formdata.append("name", formFields.name);
@@ -225,8 +160,7 @@ const EditCategory = () => {
     console.log(formFields);
     if (
       formFields.name !== "" &&
-      formFields.color !== "" &&
-      previews.length !== 0
+      formFields.color !== ""
     ) {
       setIsLoading(true);
 
@@ -300,7 +234,11 @@ const EditCategory = () => {
                 </div>
 
                 <div className="imagesUploadSec">
-                  <h5 class="mb-4">Media And Published</h5>
+                  <h5 class="mb-2">Category logo</h5>
+                  <p className="logoHint">
+                    This picture appears in the "Featured Categories" circles on the home page.
+                    A square image, such as 200 x 200, works best.
+                  </p>
 
                   <div className="imgUploadBox d-flex align-items-center">
                     {previews?.length !== 0 &&
@@ -327,8 +265,6 @@ const EditCategory = () => {
 
 
                     {
-                      previews?.length < 0 &&
-
                       <div className="uploadBox">
                         {uploading === true ? (
                           <div className="progressBar text-center d-flex align-items-center justify-content-center flex-column">
@@ -344,10 +280,11 @@ const EditCategory = () => {
                                 onChangeFile(e, "/api/category/upload")
                               }
                               name="images"
+                              accept="image/png,image/jpeg,image/webp"
                             />
                             <div className="info">
                               <FaRegImages />
-                              <h5>image upload</h5>
+                              <h5>{previews?.length ? "Change logo" : "Upload logo"}</h5>
                             </div>
                           </>
                         )}
