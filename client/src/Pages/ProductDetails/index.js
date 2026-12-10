@@ -1,3 +1,4 @@
+import { SITE } from "../../siteConfig";
 import { recordView } from "../../utils/recent";
 import RecentlyViewed from "../../Components/RecentlyViewed";
 import { inr, deliveryRange } from "../../utils/money";
@@ -42,6 +43,11 @@ const ProductDetails = () => {
     if (productData?.id) recordView(productData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productData?.id]);
+
+  // Name the browser tab after the product.
+  useEffect(() => {
+    if (productData?.name) document.title = `${productData.name} | ${SITE.name}`;
+  }, [productData?.name]);
 
   const isActive = (index) => {
     setActiveSize(index);

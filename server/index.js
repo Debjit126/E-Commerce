@@ -69,6 +69,7 @@ const myListRoutes = require('./routes/myList.js');
 const ordersRoutes = require('./routes/orders.js');
 const homeBannerRoutes = require('./routes/homeBanner.js');
 const searchRoutes = require('./routes/search.js');
+const newsletterRoutes = require('./routes/newsletter.js');
 const bannersRoutes = require('./routes/banners.js');
 const homeSideBannerRoutes = require('./routes/homeSideBanner.js');
 const homeBottomBannerRoutes = require('./routes/homeBottomBanner.js');
@@ -94,6 +95,7 @@ app.use('/api/banners', adminWrites(), bannersRoutes);
 app.use('/api/homeSideBanners', adminWrites(), homeSideBannerRoutes);
 app.use('/api/homeBottomBanners', adminWrites(), homeBottomBannerRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/newsletter', newsletterRoutes);
 
 // Reviews: public to read, signed-in users to write.
 app.use('/api/productReviews', (req, res, next) => (req.method === 'GET' ? next() : requireAuth(req, res, next)), productReviews);

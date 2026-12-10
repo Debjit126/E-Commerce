@@ -1,244 +1,147 @@
-import { LuShirt } from "react-icons/lu";
-import { TbTruckDelivery } from "react-icons/tb";
-import { TbDiscount2 } from "react-icons/tb";
-import { CiBadgeDollar } from "react-icons/ci";
+import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
-import { FaFacebookF } from "react-icons/fa";
-import { FaTwitter } from "react-icons/fa";
-import { FaInstagram } from "react-icons/fa";
-import newsLetterImg from "../../assets/images/newsletter.png";
 import Button from "@mui/material/Button";
-import { IoMailOutline } from "react-icons/io5";
-import Banners from "../banners/index";
-import { useEffect, useState } from "react";
-import { fetchDataFromApi } from "../../utils/api";
+import { FaTruck, FaUndoAlt, FaLock, FaHeadset, FaFacebookF, FaTwitter, FaInstagram, FaYoutube } from "react-icons/fa";
+import { IoMailOutline, IoCallOutline, IoLocationOutline } from "react-icons/io5";
+
+import { MyContext } from "../../App";
+import { postData } from "../../utils/api";
+import { SITE } from "../../siteConfig";
+import logo from "../../assets/images/logo.svg";
+
+// Edit these four lines to match your real policies.
+const TRUST = [
+  { icon: <FaTruck />, title: "Free delivery", text: "On every order" },
+  { icon: <FaUndoAlt />, title: "Easy returns", text: "7-day return window" },
+  { icon: <FaLock />, title: "Secure payments", text: "Protected by Razorpay" },
+  { icon: <FaHeadset />, title: "Friendly support", text: "We're here to help" },
+];
+
+const SOCIALS = [
+  ["facebook", <FaFacebookF />, "Facebook"],
+  ["instagram", <FaInstagram />, "Instagram"],
+  ["twitter", <FaTwitter />, "X (Twitter)"],
+  ["youtube", <FaYoutube />, "YouTube"],
+];
 
 const Footer = () => {
-  const [bannerList, setBannerList] = useState([]);
+  const context = useContext(MyContext);
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState(""); // hidden field: only bots fill it in
+  const [busy, setBusy] = useState(false);
+
+  const categories = Array.isArray(context.categoryData) ? context.categoryData.slice(0, 7) : [];
+  const socials = SOCIALS.filter(([key]) => SITE.social && SITE.social[key]);
+
+  const notify = (msg, error = false) => context.setAlertBox({ open: true, error, msg });
+
+  const subscribe = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    if (!email.trim()) {
+      notify("Please enter your email address.", true);
+      return;
+    }
+    setBusy(true);
+    const res = await postData("/api/newsletter", { email, website });
+    setBusy(false);
+    if (res && res.success) {
+      setEmail("");
+      notify(res.msg || "Thanks for subscribing!");
+    } else {
+      notify((res && res.msg) || "Could not subscribe right now. Please try again.", true);
+    }
+  };
 
   return (
-    <>
-      
-      <section className="newsLetterSection mt-3 mb-3 d-flex align-items-center">
+    <footer className="siteFooter">
+      <div className="footTrust">
         <div className="container">
-          <div className="row">
-            <div className="col-md-6">
-              <p className="text-white mb-1">
-                $20 discount for your first order
-              </p>
-              <h3 className="text-white">Join our newsletter and get...</h3>
-              <p className="text-light">
-                Join our email subscription now to get updates on
-                <br /> promotions and coupons.
-              </p>
-
-              <form className="mt-4">
-                <IoMailOutline />
-                <input type="text" placeholder="Your Email Address" />
-                <Button>Subscribe</Button>
-              </form>
+          {TRUST.map((item) => (
+            <div className="footTrustItem" key={item.title}>
+              {item.icon}
+              <div>
+                <b>{item.title}</b>
+                <span>{item.text}</span>
+              </div>
             </div>
-
-            <div className="col-md-6">
-              <img src={newsLetterImg} />
-            </div>
-          </div>
+          ))}
         </div>
-      </section>
-      <footer>
+      </div>
+
+      <div className="container footMain">
+        <div className="footBrand">
+          <Link to="/"><img src={logo} alt={SITE.name} className="footLogo" /></Link>
+          <p>{SITE.tagline}</p>
+          <ul className="footContact">
+            {SITE.supportEmail && <li><IoMailOutline /> <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a></li>}
+            {SITE.supportPhone && <li><IoCallOutline /> <a href={`tel:${SITE.supportPhone.replace(/\s+/g, "")}`}>{SITE.supportPhone}</a></li>}
+            {SITE.address && <li><IoLocationOutline /> <span>{SITE.address}</span></li>}
+          </ul>
+          {socials.length > 0 && (
+            <div className="footSocials">
+              {socials.map(([key, icon, label]) => (
+                <a key={key} href={SITE.social[key]} target="_blank" rel="noopener noreferrer" aria-label={label}>{icon}</a>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div>
+          <h5>Shop</h5>
+          <ul>
+            {categories.length === 0 && <li><Link to="/">All products</Link></li>}
+            {categories.map((cat) => (
+              <li key={cat.id || cat._id}><Link to={`/products/category/${cat.id || cat._id}`}>{cat.name}</Link></li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h5>My account</h5>
+          <ul>
+            <li><Link to="/orders">My orders</Link></li>
+            <li><Link to="/my-list">Wishlist</Link></li>
+            <li><Link to="/cart">Cart</Link></li>
+            <li><Link to="/my-account">Account settings</Link></li>
+            <li><Link to="/signIn">Sign in</Link></li>
+          </ul>
+        </div>
+
+        <div className="footNews">
+          <h5>Stay in the loop</h5>
+          <p>Get updates on new arrivals and offers. No spam, unsubscribe any time.</p>
+          <form onSubmit={subscribe} noValidate>
+            <input
+              type="email"
+              placeholder="Your email address"
+              aria-label="Email address"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hpField"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+            <Button type="submit" className="btn-blue" disabled={busy}>{busy ? "..." : "Subscribe"}</Button>
+          </form>
+        </div>
+      </div>
+
+      <div className="footBottom">
         <div className="container">
-          <div className="topInfo row">
-            <div className="col d-flex align-items-center">
-              <span>
-                <LuShirt />
-              </span>
-              <span className="ml-2">Everyday fresh products</span>
-            </div>
-
-            <div className="col d-flex align-items-center">
-              <span>
-                <TbTruckDelivery />
-              </span>
-              <span className="ml-2">Free delivery for order over $70</span>
-            </div>
-
-            <div className="col d-flex align-items-center">
-              <span>
-                <TbDiscount2 />
-              </span>
-              <span className="ml-2">Daily Mega Discounts</span>
-            </div>
-
-            <div className="col d-flex align-items-center">
-              <span>
-                <CiBadgeDollar />
-              </span>
-              <span className="ml-2">Best price on the market</span>
-            </div>
-          </div>
-
-          <div className="row mt-5 linksWrap">
-            <div className="col">
-              <h5>FRUIT & VEGETABLES</h5>
-              <ul>
-                <li>
-                  <Link to="#">Fresh Vegetables</Link>
-                </li>
-                <li>
-                  <Link to="#">Herbs & Seasonings</Link>
-                </li>
-                <li>
-                  <Link to="#">Fresh Fruits</Link>
-                </li>
-                <li>
-                  <Link to="#">Cuts & Sprouts</Link>
-                </li>
-                <li>
-                  <Link to="#">Exotic Fruits & Veggies</Link>
-                </li>
-                <li>
-                  <Link to="#">Packaged Produce</Link>
-                </li>
-                <li>
-                  <Link to="#">Party Trays</Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col">
-              <h5>BREAKFAST & DAIRY</h5>
-              <ul>
-                <li>
-                  <Link to="#">Fresh Vegetables</Link>
-                </li>
-                <li>
-                  <Link to="#">Herbs & Seasonings</Link>
-                </li>
-                <li>
-                  <Link to="#">Fresh Fruits</Link>
-                </li>
-                <li>
-                  <Link to="#">Cuts & Sprouts</Link>
-                </li>
-                <li>
-                  <Link to="#">Exotic Fruits & Veggies</Link>
-                </li>
-                <li>
-                  <Link to="#">Packaged Produce</Link>
-                </li>
-                <li>
-                  <Link to="#">Party Trays</Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col">
-              <h5>MEAT & SEAFOOD</h5>
-              <ul>
-                <li>
-                  <Link to="#">Fresh Vegetables</Link>
-                </li>
-                <li>
-                  <Link to="#">Herbs & Seasonings</Link>
-                </li>
-                <li>
-                  <Link to="#">Fresh Fruits</Link>
-                </li>
-                <li>
-                  <Link to="#">Cuts & Sprouts</Link>
-                </li>
-                <li>
-                  <Link to="#">Exotic Fruits & Veggies</Link>
-                </li>
-                <li>
-                  <Link to="#">Packaged Produce</Link>
-                </li>
-                <li>
-                  <Link to="#">Party Trays</Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col">
-              <h5>BEVERAGES</h5>
-              <ul>
-                <li>
-                  <Link to="#">Fresh Vegetables</Link>
-                </li>
-                <li>
-                  <Link to="#">Herbs & Seasonings</Link>
-                </li>
-                <li>
-                  <Link to="#">Fresh Fruits</Link>
-                </li>
-                <li>
-                  <Link to="#">Cuts & Sprouts</Link>
-                </li>
-                <li>
-                  <Link to="#">Exotic Fruits & Veggies</Link>
-                </li>
-                <li>
-                  <Link to="#">Packaged Produce</Link>
-                </li>
-                <li>
-                  <Link to="#">Party Trays</Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col">
-              <h5>BREADS & BAKERY</h5>
-              <ul>
-                <li>
-                  <Link to="#">Fresh Vegetables</Link>
-                </li>
-                <li>
-                  <Link to="#">Herbs & Seasonings</Link>
-                </li>
-                <li>
-                  <Link to="#">Fresh Fruits</Link>
-                </li>
-                <li>
-                  <Link to="#">Cuts & Sprouts</Link>
-                </li>
-                <li>
-                  <Link to="#">Exotic Fruits & Veggies</Link>
-                </li>
-                <li>
-                  <Link to="#">Packaged Produce</Link>
-                </li>
-                <li>
-                  <Link to="#">Party Trays</Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="copyright mt-3 pt-3 pb-3 d-flex">
-            <p className="mb-0" data-brand="copy">&copy; {new Date().getFullYear()} Elite Bazaar. All rights reserved.</p>
-            <ul className="list list-inline ml-auto mb-0 socials">
-              <li className="list-inline-item">
-                <Link to="#">
-                  <FaFacebookF />
-                </Link>
-              </li>
-
-              <li className="list-inline-item">
-                <Link to="#">
-                  <FaTwitter />
-                </Link>
-              </li>
-
-              <li className="list-inline-item">
-                <Link to="#">
-                  <FaInstagram />
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <span>&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.</span>
+          <span>Payments secured by Razorpay</span>
         </div>
-      </footer>
-    </>
+      </div>
+    </footer>
   );
 };
 

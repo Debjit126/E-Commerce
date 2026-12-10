@@ -20,6 +20,8 @@ import MyAccount from "./Pages/MyAccount";
 import SearchPage from "./Pages/Search";
 import VerifyOTP from "./Pages/VerifyOTP";
 import ChangePassword from "./Pages/ChangePassword";
+import NotFound from "./Pages/NotFound";
+import PageTitle from "./Components/PageTitle";
 
 
 import { fetchDataFromApi, postData } from "./utils/api";
@@ -142,7 +144,7 @@ function App() {
   const getCountry = async (url) => {
     try {
       const res = await axios.get(url, { timeout: 8000 });
-      setCountryList(res.data.data);
+      setCountryList(Array.isArray(res.data && res.data.data) ? res.data.data : []);
     } catch (error) {
       // The outside country-list service can be slow, down or blocked. Fall back to a short list
       // so the page still works instead of crashing.
@@ -260,6 +262,8 @@ function App() {
 
         {isHeaderFooterShow === true && <Header />}
 
+        <PageTitle />
+
         <Routes>
           <Route path="/" exact={true} element={<Home />} />
           <Route
@@ -287,6 +291,7 @@ function App() {
           <Route exact={true} path="/search" element={<SearchPage />} />
           <Route exact={true} path="/verifyOTP" element={<VerifyOTP />} />
           <Route exact={true} path="/changePassword" element={<ChangePassword />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         {isHeaderFooterShow === true && <Footer />}
 

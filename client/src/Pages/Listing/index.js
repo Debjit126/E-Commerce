@@ -1,3 +1,4 @@
+import { SITE } from "../../siteConfig";
 import { useContext, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Button from "@mui/material/Button";
@@ -40,6 +41,13 @@ const Listing = () => {
   const { id } = useParams();
   const { pathname } = useLocation();
   const kind = pathname.includes("/subCat/") ? "subCatId" : "catId";
+
+  // Name the browser tab after the category.
+  useEffect(() => {
+    const first = data.products[0];
+    const name = first ? (kind === "subCatId" ? first.subCatName : first.catName) : "";
+    document.title = `${name || "Products"} | ${SITE.name}`;
+  }, [data.products, kind]);
 
   // A new category: start again from a clean slate.
   useEffect(() => {

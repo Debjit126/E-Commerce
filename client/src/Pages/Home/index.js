@@ -146,7 +146,7 @@ const Home = () => {
       <section className="homeProducts pb-0">
         <div className="container">
           <div className="row homeProductsRow">
-            <div className="col-md-3">
+            <div className={homeSideBanners?.length ? "col-md-3" : "d-none"}>
               <div className="sticky">
                 {homeSideBanners?.length !== 0 &&
                   homeSideBanners?.map((item, index) => {
@@ -181,7 +181,7 @@ const Home = () => {
               </div>
             </div>
 
-            <div className="col-md-9 productRow">
+            <div className={`${homeSideBanners?.length ? "col-md-9" : "col-md-12"} productRow`}>
               <div className="d-flex align-items-center res-flex-column">
                 <div className="info" style={{ width: "35%" }}>
                   <h3 className="mb-0 hd">Popular Products</h3>

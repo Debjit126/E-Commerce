@@ -214,7 +214,7 @@ const ProductItem = (props) => {
                 : props.item?.id
             }`}
           >
-            <h4>{props?.item?.name?.substr(0, 20) + "..."}</h4>
+            <h4>{props?.item?.name}</h4>
           </Link>
 
           {props?.item?.countInStock >= 1 ? (
