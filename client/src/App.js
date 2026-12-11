@@ -21,6 +21,7 @@ import SearchPage from "./Pages/Search";
 import VerifyOTP from "./Pages/VerifyOTP";
 import ChangePassword from "./Pages/ChangePassword";
 import NotFound from "./Pages/NotFound";
+import InfoPage from "./Pages/Info";
 import PageTitle from "./Components/PageTitle";
 
 
@@ -291,6 +292,12 @@ function App() {
           <Route exact={true} path="/search" element={<SearchPage />} />
           <Route exact={true} path="/verifyOTP" element={<VerifyOTP />} />
           <Route exact={true} path="/changePassword" element={<ChangePassword />} />
+          <Route path="/about" element={<InfoPage page="about" />} />
+          <Route path="/contact" element={<InfoPage page="contact" />} />
+          <Route path="/shipping-policy" element={<InfoPage page="shipping-policy" />} />
+          <Route path="/refund-policy" element={<InfoPage page="refund-policy" />} />
+          <Route path="/privacy-policy" element={<InfoPage page="privacy-policy" />} />
+          <Route path="/terms" element={<InfoPage page="terms" />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         {isHeaderFooterShow === true && <Footer />}

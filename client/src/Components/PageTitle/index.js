@@ -12,6 +12,12 @@ const TITLES = {
   "/signUp": "Create Account",
   "/verifyOTP": "Verify Your Email",
   "/changePassword": "Reset Password",
+  "/about": "About Us",
+  "/contact": "Contact Us",
+  "/shipping-policy": "Shipping Policy",
+  "/refund-policy": "Returns, Cancellation & Refunds",
+  "/privacy-policy": "Privacy Policy",
+  "/terms": "Terms & Conditions",
 };
 
 // Keeps the browser tab title in step with the page. Product and category pages set their own title.

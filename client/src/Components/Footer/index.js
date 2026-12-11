@@ -7,6 +7,7 @@ import { IoMailOutline, IoCallOutline, IoLocationOutline } from "react-icons/io5
 import { MyContext } from "../../App";
 import { postData } from "../../utils/api";
 import { SITE } from "../../siteConfig";
+import { FOOTER_LINKS } from "../../Pages/Info/content";
 import logo from "../../assets/images/logo.svg";
 
 // Edit these four lines to match your real policies.
@@ -138,7 +139,11 @@ const Footer = () => {
       <div className="footBottom">
         <div className="container">
           <span>&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.</span>
-          <span>Payments secured by Razorpay</span>
+          <nav className="footLinks" aria-label="Shop information">
+            {FOOTER_LINKS.map(([slug, label]) => (
+              <Link key={slug} to={`/${slug}`}>{label}</Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>
